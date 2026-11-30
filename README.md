@@ -1,1 +1,1 @@
-# hcl-zero-latecy
+# hcl-zero-latency
