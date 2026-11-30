@@ -221,3 +221,47 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# === FinLens AI Project Exclusions ===
+# Environment and secret files
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Python virtual environments
+.venv/
+
+# Node.js and frontend build artifacts
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+.vite/
+
+# Downloaded annual report PDFs
+data/reports/*
+!data/reports/.gitkeep
+*.pdf
+
+# Generated vector indexes and large generated artifacts
+data/indexes/*
+!data/indexes/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+*.faiss
+*.pkl
+*.bin
+*.safetensors
+*.parquet
+*.tar.gz
+*.zip
+
+# macOS metadata
+.DS_Store
+**/.DS_Store
+
+# Ensure .gitkeep files remain tracked
+!.gitkeep
+!**/.gitkeep
