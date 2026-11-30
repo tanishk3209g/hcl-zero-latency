@@ -1,1 +1,88 @@
-"""Document retrieval package."""
+"""Document retrieval package for FinLens AI (BM25 + MiniLM + Qdrant + RRF)."""
+
+from .bm25_retriever import BM25Retriever, ScoredChunk, tokenize_financial_text
+from .company_filter import (
+    ALL_COMPANY_IDS,
+    CompanyQueryAnalysis,
+    analyze_company_query,
+    detect_companies,
+    identify_companies,
+    strip_company_mentions,
+)
+from .document_loader import (
+    DEFAULT_CHUNKS_PATH,
+    DEFAULT_INDEXES_DIR,
+    DEFAULT_SAMPLE_CHUNKS_PATH,
+    compute_corpus_fingerprint,
+    get_repo_root,
+    load_chunks,
+    load_sample_chunks,
+    resolve_repo_path,
+)
+from .embedding_provider import (
+    DEFAULT_BATCH_SIZE,
+    DEFAULT_EMBEDDING_DIM,
+    DEFAULT_EMBEDDING_MODEL,
+    DEFAULT_MAX_SEQ_LENGTH,
+    DEFAULT_PASSAGE_OVERLAP_TOKENS,
+    EmbeddingPassage,
+    MiniLMEmbeddingProvider,
+    split_chunk_for_embedding,
+)
+from .hybrid_retriever import HybridRetrievalResult, HybridRetriever
+from .qdrant_store import (
+    DEFAULT_MANIFESTS_DIR,
+    DEFAULT_QDRANT_DIR,
+    FULL_COLLECTION_NAME,
+    SAMPLE_COLLECTION_NAME,
+    IndexBuildReport,
+    QdrantVectorStore,
+    close_qdrant_clients,
+    collection_name_for_corpus,
+    get_qdrant_client,
+    passage_point_id,
+)
+from .rank_fusion import DEFAULT_RRF_K, FusedChunk, reciprocal_rank_fusion
+
+__all__ = [
+    "ALL_COMPANY_IDS",
+    "BM25Retriever",
+    "CompanyQueryAnalysis",
+    "DEFAULT_BATCH_SIZE",
+    "DEFAULT_CHUNKS_PATH",
+    "DEFAULT_EMBEDDING_DIM",
+    "DEFAULT_EMBEDDING_MODEL",
+    "DEFAULT_INDEXES_DIR",
+    "DEFAULT_MANIFESTS_DIR",
+    "DEFAULT_MAX_SEQ_LENGTH",
+    "DEFAULT_PASSAGE_OVERLAP_TOKENS",
+    "DEFAULT_QDRANT_DIR",
+    "DEFAULT_RRF_K",
+    "DEFAULT_SAMPLE_CHUNKS_PATH",
+    "EmbeddingPassage",
+    "FULL_COLLECTION_NAME",
+    "FusedChunk",
+    "HybridRetrievalResult",
+    "HybridRetriever",
+    "IndexBuildReport",
+    "MiniLMEmbeddingProvider",
+    "QdrantVectorStore",
+    "SAMPLE_COLLECTION_NAME",
+    "ScoredChunk",
+    "analyze_company_query",
+    "close_qdrant_clients",
+    "collection_name_for_corpus",
+    "compute_corpus_fingerprint",
+    "detect_companies",
+    "get_qdrant_client",
+    "get_repo_root",
+    "identify_companies",
+    "load_chunks",
+    "load_sample_chunks",
+    "passage_point_id",
+    "reciprocal_rank_fusion",
+    "resolve_repo_path",
+    "split_chunk_for_embedding",
+    "strip_company_mentions",
+    "tokenize_financial_text",
+]
