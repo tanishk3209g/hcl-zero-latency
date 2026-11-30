@@ -1,1 +1,65 @@
-"""Grounded answer generation and citation validation package."""
+"""Grounded answer generation and citation validation package for FinLens AI."""
+
+from .citation_validator import CitationValidationReport, CitationValidator
+from .evidence_checker import (
+    EvidenceAssessment,
+    EvidenceChecker,
+    build_expansion_query,
+    detect_out_of_scope,
+    is_numerical_metric_query,
+)
+from .exceptions import (
+    InvalidQuestionError,
+    LLMConfigurationError,
+    LLMProviderError,
+    RAGNotReadyError,
+)
+from .fallback import ExtractiveFallback
+from .gemini_provider import (
+    DEFAULT_LLM_PROVIDER,
+    DEFAULT_MAX_RETRIES,
+    DEFAULT_TEMPERATURE,
+    DEFAULT_TIMEOUT_SECONDS,
+    GeminiProvider,
+    build_gemini_response_schema,
+    load_repo_dotenv,
+)
+from .prompt_builder import (
+    ClaimEvidence,
+    EvidenceItem,
+    StructuredLLMResponse,
+    build_evidence_map,
+    build_system_prompt,
+    build_user_prompt,
+)
+from .rag_engine import FinLensRAGEngine, RAGRunMetrics
+
+__all__ = [
+    "CitationValidationReport",
+    "CitationValidator",
+    "ClaimEvidence",
+    "DEFAULT_LLM_PROVIDER",
+    "DEFAULT_MAX_RETRIES",
+    "DEFAULT_TEMPERATURE",
+    "DEFAULT_TIMEOUT_SECONDS",
+    "EvidenceAssessment",
+    "EvidenceChecker",
+    "EvidenceItem",
+    "ExtractiveFallback",
+    "FinLensRAGEngine",
+    "GeminiProvider",
+    "InvalidQuestionError",
+    "LLMConfigurationError",
+    "LLMProviderError",
+    "RAGNotReadyError",
+    "RAGRunMetrics",
+    "StructuredLLMResponse",
+    "build_evidence_map",
+    "build_expansion_query",
+    "build_gemini_response_schema",
+    "build_system_prompt",
+    "build_user_prompt",
+    "detect_out_of_scope",
+    "is_numerical_metric_query",
+    "load_repo_dotenv",
+]
