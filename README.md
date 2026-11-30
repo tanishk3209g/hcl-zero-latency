@@ -43,15 +43,15 @@ Supporting architecture and contract documents:
 
 ## Technology Stack
 
-Initial preferred stack (kept modular behind stable module interfaces and environment configuration):
+Modular stack isolated behind `typing.Protocol` interfaces and environment configuration:
 - **Frontend:** React + Vite, Tailwind CSS, Recharts
 - **Backend & Testing:** FastAPI, Python, Uvicorn, Pytest
-- **Document Processing & Data:** PyMuPDF, pdfplumber, JSON and JSONL
-- **Retrieval & AI:** Sentence Transformers, FAISS, BM25, Gemini API (configurable via `.env`)
+- **Document Processing & Data:** PyMuPDF, `pdfminer.six`, pdfplumber, JSON and JSONL
+- **Retrieval & AI:** `rank-bm25`, Sentence Transformers (`all-MiniLM-L6-v2`), Qdrant + RRF, Google Gemini (`google-genai`, configurable via `.env`) with extractive fallback
 
 ## Installation and Run Instructions
 
-> **Current Status:** Full stack integrated on `feature/backend-integration` — Member 2 ingestion (`data/processed/chunks.jsonl`, 1,691 indexed pages), Member 3 verified analytics (`data/metrics/metrics.json`, 49 metric records), Member 1 hybrid RAG engine (`backend/app/retrieval/`, `backend/app/generation/`), and Member 4 React + Vite UI (`frontend/`).
+> **Current Status:** Full stack integrated on `main` — Member 2 ingestion (`data/processed/chunks.jsonl`, 1,691 indexed pages), Member 3 verified analytics (`data/metrics/metrics.json`, 49 metric records), Member 1 hybrid RAG engine (`backend/app/retrieval/`, `backend/app/generation/`), and Member 4 React + Vite UI (`frontend/`).
 
 ### 1. Configure Environment Variables
 
@@ -59,14 +59,18 @@ Initial preferred stack (kept modular behind stable module interfaces and enviro
 cp .env.example .env
 ```
 
+Edit `.env` at the repository root and set `GEMINI_API_KEY`, `GEMINI_MODEL` (e.g. `gemini-3.5-flash-lite`), and `MOCK_MODE=0` (use `ENABLE_SEMANTIC=0` for instant BM25 + Gemini startup without building the local Qdrant index on CPU).
+
 ### 2. Run the Backend API Service
 
 ```bash
 cd backend
+python -m venv .venv
 # Windows: .venv\Scripts\activate
 # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+pip install -r requirements-ml.txt
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Verify service health and module integration status:
@@ -96,11 +100,14 @@ Open `http://127.0.0.1:5173` (Vite proxies `/api` to `http://localhost:8000`).
 ### 4. Run Tests and Golden Evaluation
 
 ```bash
-# Contract, ingestion, and analytics tests (from backend/)
-pytest -q
+# Contract, ingestion, retrieval, generation, and analytics tests (from repo root)
+python -m pytest backend/tests/test_api_contract.py backend/tests/test_ingestion.py backend/tests/test_analytics_fy26.py backend/tests/test_retrieval.py backend/tests/test_generation.py -q
 
 # Golden-question evaluation against a running API (from repo root)
 python evaluation/run_eval.py --url http://127.0.0.1:8000
+
+# Verify REPORT.md word limit (<= 300 words) and required sections
+python scripts/check_report.py
 ```
 
 ## Source Register
