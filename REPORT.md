@@ -1,31 +1,31 @@
-# FinLens AI — Hackathon Report (300-Word Skeleton)
+# FinLens AI — Hackathon Report
 
-> **Instructions:** Populate each section after implementation and evaluation are complete. Target total length for the final report: **~300 words** using only verified, observed facts.
+> **DRAFT v1 (committed at the 4:00 pm checkpoint).** Written from the agreed design and repo state; update items 2, 6 and 8 with observed facts before the final commit.
 
 ## 1. Summary of Approach
-_[2–3 concise sentences summarizing the dual-pipeline architecture: deterministic verified financial extraction for cross-company charts (R1) and page-aware retrieval with citation validation and strict refusal for QA (R2).]_
+FinLens AI compares Tech Mahindra, HCLTech and Wipro using only their annual reports. Two pipelines share fixed contracts: (R1) hand-verified metrics, each with its PDF page and excerpt, feed a comparison chart; (R2) page-aware chunks are retrieved and answered with citations built from chunk metadata, or the answer is "Not found in the reports."
 
 ## 2. Tools, Models and Key Libraries
-_[List only tools, models, and libraries actually used in the final build (e.g., FastAPI, React/Vite/Tailwind/Recharts, PyMuPDF/pdfplumber, Sentence Transformers/FAISS/BM25, Gemini API, Pytest).]_
+Selected stack: FastAPI and Pydantic, PyMuPDF and pdfplumber, BM25 with optional Sentence Transformers/FAISS, Gemini API, React/Vite/Recharts, Pytest.
 
 ## 3. Constraints
-_[Summarize key project constraints: strict grounding in official annual reports for Tech Mahindra, HCLTech, and Wipro; mandatory `"Not found in the reports."` refusal for unsupported queries; one-based physical PDF page citations; comparable fiscal years/units/scope.]_
+Answers must come solely from the three reports; unsupported questions are refused. Citations use one-based physical PDF pages. A single working day limits scope to the two required features first.
 
 ## 4. Assumptions
-_[Document verified assumptions, including the verified latest common fiscal year across all three reports, reporting scope alignment (consolidated vs. standalone), and printed vs. physical page label mapping.]_
+Reports are machine-readable PDFs, not scans. All three cover the same fiscal year (2025-26 provisional until verified) on a consolidated basis. Any mismatch in year, unit or scope is stated on the chart.
 
 ## 5. Top Five Design Decisions
-1. _Decision 1 (TBD)_
-2. _Decision 2 (TBD)_
-3. _Decision 3 (TBD)_
-4. _Decision 4 (TBD)_
-5. _Decision 5 (TBD)_
+1. Contract-first modules (Pydantic schemas and Protocols) so five members build in parallel.
+2. Physical one-based PDF pages are the citation standard; printed labels are kept separately.
+3. Citations come from retrieved chunk metadata, never from LLM free text.
+4. Missing metrics are null, never 0; every value carries page and excerpt.
+5. Technical failures return HTTP errors; unsupported questions return a 200 "not_found" refusal.
 
 ## 6. AI Assistant Support
-_[Describe where AI coding assistants supported development and how outputs, citations, and calculations were independently verified.]_
+AI assistants (including Claude) scaffolded the repository, API layer and tests. Verification policy: Pytest contract tests, golden-question evaluation, and manual checking of every figure against its PDF page.
 
 ## 7. Prior Work Referred To
-_[Cite any open-source libraries, official documentation, or reference patterns consulted during development.]_
+Open-source libraries listed in item 2 and their official documentation.
 
 ## 8. Failed Attempts
-_[Summarize genuine failed experiments and resolutions from `docs/failed_attempts.md` once encountered.]_
+None recorded at draft time; see docs/failed_attempts.md.
