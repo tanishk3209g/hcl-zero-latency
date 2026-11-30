@@ -20,7 +20,7 @@ All three PDFs are machine-readable FY 2025-26 integrated annual reports (683, 4
 5. Technical failures return HTTP errors; unsupported queries return 200 "not_found".
 
 ## 6. AI Assistant Support
-AI coding assistants helped scaffold the repo, FastAPI backend, ingestion, retrieval, UI, and tests. Verified via 70+ Pytest tests, live API probes, golden-question evaluation, and manual PDF checks.
+AI coding assistants helped scaffold the repo, FastAPI backend, ingestion, retrieval, UI, and tests. Verified via 78 Pytest tests, live API probes, golden-question evaluation, and manual PDF checks.
 
 ## 7. Prior Work Referred To
 Open-source libraries in item 2 and their official documentation.
