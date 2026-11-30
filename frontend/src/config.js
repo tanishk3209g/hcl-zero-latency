@@ -36,4 +36,5 @@ export const DEMO_QUESTIONS = [
   { text: 'Which of these companies will report the highest revenue in FY2030?', expect: 'refuse' },
 ]
 
-export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
+// Disabled by default for production/demo so an untracked frontend/.env cannot silently turn on mock data.
+export const USE_MOCK = false
