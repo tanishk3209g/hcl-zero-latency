@@ -237,3 +237,19 @@ def test_real_chunks_follow_contract():
         ids.add(c.chunk_id)
         companies.add(c.company_id)
     assert companies == {"techm", "hcltech", "wipro"}, f"chunks only for {companies}"
+
+
+@pytest.mark.skipif(not REAL_METRICS.exists(), reason="data/metrics/metrics.json not created yet")
+def test_real_comparison_and_status_integration(monkeypatch):
+    monkeypatch.setattr(config, "MOCK_MODE", False)
+    r = client.get("/api/comparison", params={"metric": "revenue"})
+    assert r.status_code == 200
+    cmp_ = ComparisonResponse.model_validate(r.json())
+    assert cmp_.comparable is True and cmp_.fiscal_year_verified is True
+    assert [d.company_id for d in cmp_.data] == ["techm", "hcltech", "wipro"]
+    assert all(d.pdf_url and d.pdf_url.endswith(f"#page={d.pdf_page}") for d in cmp_.data)
+    assert client.get("/api/comparison", params={"metric": "pat"}).json()["metric"] == "net_profit"
+    _is_error(client.get("/api/comparison", params={"metric": "nope"}), 404, "METRIC_NOT_FOUND")
+    st = client.get("/api/status").json()
+    assert st["fiscal_year_verified"] is True
+    assert all(st["pdfs"].values())

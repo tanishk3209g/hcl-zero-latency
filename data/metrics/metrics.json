@@ -56,8 +56,8 @@
       "fiscal_year": "2025-26",
       "scope": "consolidated",
       "report_title": "HCLTech Integrated Annual Report 2025-26",
-      "pdf_page": null,
-      "source_excerpt": "Consolidated revenue ~$14.7 billion as reported in financial highlights.",
+      "pdf_page": 12,
+      "source_excerpt": "Revenue $14.7B (6.0% YoY), ₹130,144Cr (11.2% YoY) in financial highlights.",
       "notes": "Approximate USD equivalent; includes HCLSoftware."
     },
     {
@@ -537,8 +537,8 @@
       "fiscal_year": "2025-26",
       "scope": "consolidated",
       "report_title": "HCLTech Integrated Annual Report 2025-26",
-      "pdf_page": null,
-      "source_excerpt": "Dividend: ₹60/share total (97.6% of net income returned).",
+      "pdf_page": 8,
+      "source_excerpt": "the Board approved a total dividend payout of ₹60 per share, translating to 97.6% of the net income being returned to shareholders.",
       "notes": "Absolute DPS not comparable across peers due to share count differences."
     },
     {
@@ -550,8 +550,8 @@
       "fiscal_year": "2025-26",
       "scope": "consolidated",
       "report_title": "Wipro Annual Report 2025-26",
-      "pdf_page": null,
-      "source_excerpt": "Dividend: ₹11/share (interim declared as final for FY26).",
+      "pdf_page": 44,
+      "source_excerpt": "₹11 per equity share as the final dividend for the year ended March 31, 2026.",
       "notes": "Board also approved ₹15,000 Cr buyback in April 2026."
     },
     {
@@ -576,8 +576,8 @@
       "fiscal_year": "2025-26",
       "scope": "consolidated",
       "report_title": "HCLTech Integrated Annual Report 2025-26",
-      "pdf_page": null,
-      "source_excerpt": "Net worth: ₹75,197 Cr.",
+      "pdf_page": 114,
+      "source_excerpt": "Consolidated net worth chart (FY 25-26): ₹75,197 crores.",
       "notes": "Ind AS consolidated."
     },
     {
@@ -589,8 +589,8 @@
       "fiscal_year": "2025-26",
       "scope": "consolidated (IFRS)",
       "report_title": "Wipro Annual Report 2025-26",
-      "pdf_page": null,
-      "source_excerpt": "Net Worth: ₹887,877 million.",
+      "pdf_page": 25,
+      "source_excerpt": "Financial Position: Net Worth FY26 ₹887,877 million (FY25: ₹830,447 million).",
       "notes": "Normalized from ₹887,877 million (÷ 10) to INR crore."
     },
     {

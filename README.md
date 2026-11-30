@@ -19,9 +19,9 @@ FinLens AI addresses both by separating deterministic verified financial compari
 
 | Company Name | `company_id` | Status |
 | --- | --- | --- |
-| Tech Mahindra | `techm` | Pending report verification |
-| HCLTech | `hcltech` | Pending report verification |
-| Wipro | `wipro` | Pending report verification |
+| Tech Mahindra | `techm` | Verified FY 2025-26 (683 pages, `data/reports/techm_fy26.pdf`) |
+| HCLTech | `hcltech` | Verified FY 2025-26 (462 pages, `data/reports/hcltech_fy26.pdf`) |
+| Wipro | `wipro` | Verified FY 2025-26 (548 pages, `data/reports/wipro_fy26.pdf`) |
 
 > **Pre-Processing Requirement:** The **latest common fiscal year** across all three companies must be verified before downloading and processing the annual reports. Any differences in fiscal years, units, or reporting scope (e.g., consolidated vs. standalone) must be explicitly stated.
 >
@@ -51,7 +51,7 @@ Initial preferred stack (kept modular behind stable module interfaces and enviro
 
 ## Installation and Run Instructions
 
-> **Current Status:** Repository skeleton initialized with minimal FastAPI health endpoint (`GET /api/health`).
+> **Current Status:** FastAPI backend integrated with Member 2 ingestion (`data/processed/chunks.jsonl`, 1,691 indexed pages) and Member 3 verified analytics (`data/metrics/metrics.json`, 49 metric records). Awaiting Member 1 (`app/generation`) and Member 4 (`frontend/`).
 
 ### 1. Configure Environment Variables
 
@@ -59,37 +59,47 @@ Initial preferred stack (kept modular behind stable module interfaces and enviro
 cp .env.example .env
 ```
 
-### 2. Run the Backend Health Service
+### 2. Run the Backend API Service
 
 ```bash
 cd backend
-python3 -m venv .venv
-source .venv/bin/activate
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Verify the health endpoint:
+Verify service health and module integration status:
 
 ```bash
 curl http://127.0.0.1:8000/api/health
+curl http://127.0.0.1:8000/api/status
+curl "http://127.0.0.1:8000/api/comparison?metric=revenue"
 ```
 
-Expected response:
+Expected `/api/health` response:
 
 ```json
 {"status":"ok","service":"FinLens AI"}
 ```
 
-## Source Register
+### 3. Run Tests and Golden Evaluation
 
-> Populate this table once the latest common fiscal year across Tech Mahindra, HCLTech, and Wipro is verified and the official PDFs are downloaded into `data/reports/`.
+```bash
+# Contract, ingestion, and analytics tests (from backend/)
+pytest -q
+
+# Golden-question evaluation against a running API (from repo root)
+python evaluation/run_eval.py --url http://127.0.0.1:8000
+```
+
+## Source Register
 
 | Company | `company_id` | Report Title | Fiscal Year | Official Download URL | Download Date |
 | --- | --- | --- | --- | --- | --- |
-| Tech Mahindra | `techm` | _TBD (verify latest common FY)_ | _TBD_ | _TBD_ | _TBD_ |
-| HCLTech | `hcltech` | _TBD (verify latest common FY)_ | _TBD_ | _TBD_ | _TBD_ |
-| Wipro | `wipro` | _TBD (verify latest common FY)_ | _TBD_ | _TBD_ | _TBD_ |
+| Tech Mahindra | `techm` | Integrated Annual Report 2025-26 | 2025-26 | _TBD (collect from downloader)_ | 2026-11-30 |
+| HCLTech | `hcltech` | HCLTech Integrated Annual Report 2025-26 | 2025-26 | _TBD (collect from downloader)_ | 2026-11-30 |
+| Wipro | `wipro` | Wipro Integrated Annual Report 2025-26 | 2025-26 | _TBD (collect from downloader)_ | 2026-11-30 |
 
 ## Team Contributions
 
@@ -103,7 +113,7 @@ Expected response:
 
 ## Failed Attempts
 
-Genuine technical dead ends and troubleshooting notes are tracked in [docs/failed_attempts.md](docs/failed_attempts.md). _(No entries recorded yet.)_
+Genuine technical dead ends and troubleshooting notes are tracked in [docs/failed_attempts.md](docs/failed_attempts.md).
 
 ## AI Assistant Usage and Verification
 

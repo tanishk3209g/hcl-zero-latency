@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional
 
 from ..schemas import (
     COMPANY_NAMES,
@@ -21,6 +21,7 @@ from ..schemas import (
     ComparisonResponse,
     FinancialMetric,
 )
+from ..schemas.errors import MetricNotFoundError, MetricsNotReadyError
 
 # ---------------------------------------------------------------------------
 # Default metrics file location — resolved relative to the repo root.
@@ -186,9 +187,29 @@ class FinancialAnalyticsImpl:
     (no ML/LLM inference). Source citations flow through every result.
     """
 
-    def __init__(self, metrics_path: Optional[Path] = None) -> None:
-        path = metrics_path or _DEFAULT_METRICS_PATH
-        self._metrics: list[FinancialMetric] = _load_metrics(path)
+    def __init__(
+        self,
+        metrics_path: Optional[Path] = None,
+        metrics_loader: Optional[Callable[[], list[FinancialMetric]]] = None,
+        fiscal_year_state: Optional[Callable[[], tuple[str, bool]]] = None,
+    ) -> None:
+        self._loader = metrics_loader
+        self._fy_state = fiscal_year_state
+        if metrics_loader is None:
+            path = metrics_path or _DEFAULT_METRICS_PATH
+            self._metrics: list[FinancialMetric] = _load_metrics(path)
+        else:
+            self._metrics = []
+
+    def _all_metrics(self) -> list[FinancialMetric]:
+        if self._loader is not None:
+            recs = self._loader()
+            if not recs:
+                raise MetricsNotReadyError(
+                    "Verified metrics have not been generated yet (data/metrics/metrics.json)."
+                )
+            return recs
+        return self._metrics
 
     # ------------------------------------------------------------------
     # Protocol implementation
@@ -201,7 +222,7 @@ class FinancialAnalyticsImpl:
         fiscal_year: Optional[str] = None,
     ) -> list[FinancialMetric]:
         """Return verified, normalized financial metric records."""
-        results = self._metrics
+        results = self._all_metrics()
         if company_id is not None:
             results = [m for m in results if m.company_id == company_id]
         if metric is not None:
@@ -213,23 +234,32 @@ class FinancialAnalyticsImpl:
 
     def get_comparison(self, metric: str) -> ComparisonResponse:
         """Return a cross-company comparison payload for frontend chart rendering."""
+        all_metrics = self._all_metrics()
         canonical = _resolve_metric_key(metric)
-        metric_records = {m.company_id: m for m in self._metrics if m.metric == canonical}
+        metric_records = {m.company_id: m for m in all_metrics if m.metric == canonical}
+        available = sorted({m.metric for m in all_metrics})
+        if not metric_records:
+            raise MetricNotFoundError(f"Unknown metric '{metric}'. Available: {available}")
 
         units = {m.unit for m in metric_records.values()}
         display_unit = units.pop() if len(units) == 1 else "mixed — see notes"
 
         comparability = _COMPARABILITY.get(canonical, _DEFAULT_COMPARABILITY)
+        fy_value, fy_verified = (
+            self._fy_state() if self._fy_state is not None else (PROVISIONAL_FISCAL_YEAR, True)
+        )
 
         all_company_ids: list[CompanyId] = ["techm", "hcltech", "wipro"]
         data_points: list[ComparisonDataPoint] = []
+        runtime_issues: list[str] = []
 
         for cid in all_company_ids:
             if cid in metric_records:
                 rec = metric_records[cid]
+                has_value = rec.value is not None
                 pdf_url = (
                     f"/api/reports/{rec.company_id}#page={rec.pdf_page}"
-                    if rec.pdf_page is not None
+                    if has_value and rec.pdf_page is not None
                     else None
                 )
                 data_points.append(
@@ -247,6 +277,10 @@ class FinancialAnalyticsImpl:
                         notes=rec.notes,
                     )
                 )
+                if not has_value:
+                    runtime_issues.append(f"{rec.company}: value missing")
+                elif rec.pdf_page is None:
+                    runtime_issues.append(f"{rec.company}: value has no pdf_page reference")
             else:
                 data_points.append(
                     ComparisonDataPoint(
@@ -254,21 +288,32 @@ class FinancialAnalyticsImpl:
                         company=COMPANY_NAMES[cid],
                         value=None,
                         unit=display_unit,
-                        fiscal_year=PROVISIONAL_FISCAL_YEAR,
+                        fiscal_year=fy_value,
                         scope="consolidated",
                         notes=f"No verified data for metric '{canonical}' for {COMPANY_NAMES[cid]}.",
                     )
                 )
+                runtime_issues.append(f"{COMPANY_NAMES[cid]}: no record")
 
-        available = sorted({m.metric for m in self._metrics})
+        present = [d for d in data_points if d.value is not None]
+        for field, label in (("unit", "units"), ("scope", "reporting scopes"), ("fiscal_year", "fiscal years")):
+            vals = {getattr(d, field) for d in present}
+            if len(vals) > 1:
+                runtime_issues.append(f"mixed {label}: {sorted(vals)}")
+
+        comparable = bool(comparability["comparable"]) and not runtime_issues
+        notes = comparability["notes"]
+        if runtime_issues:
+            runtime_note = "; ".join(runtime_issues)
+            notes = f"{runtime_note}. {notes}" if notes else runtime_note
 
         return ComparisonResponse(
             metric=canonical,
             unit=display_unit,
-            fiscal_year=PROVISIONAL_FISCAL_YEAR,
-            fiscal_year_verified=True,
-            comparable=comparability["comparable"],
-            comparability_notes=comparability["notes"],
+            fiscal_year=fy_value,
+            fiscal_year_verified=fy_verified,
+            comparable=comparable,
+            comparability_notes=notes,
             available_metrics=available,
             data=data_points,
         )
