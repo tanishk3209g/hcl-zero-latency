@@ -1,0 +1,41 @@
+{
+  "fiscal_year_verified": true,
+  "sources": [
+    {
+      "company_id": "techm",
+      "company": "Tech Mahindra",
+      "report_title": "Integrated Annual Report 2025-26",
+      "fiscal_year": "2025-26",
+      "official_url": null,
+      "download_date": null,
+      "pdf_filename": "techm_fy26.pdf",
+      "total_pdf_pages": 683,
+      "pdf_available": true,
+      "pdf_url": "/api/reports/techm"
+    },
+    {
+      "company_id": "hcltech",
+      "company": "HCLTech",
+      "report_title": "HCLTech Integrated Annual Report 2025-26",
+      "fiscal_year": "2025-26",
+      "official_url": null,
+      "download_date": null,
+      "pdf_filename": "hcltech_fy26.pdf",
+      "total_pdf_pages": 462,
+      "pdf_available": true,
+      "pdf_url": "/api/reports/hcltech"
+    },
+    {
+      "company_id": "wipro",
+      "company": "Wipro",
+      "report_title": "Wipro Integrated Annual Report 2025-26",
+      "fiscal_year": "2025-26",
+      "official_url": null,
+      "download_date": null,
+      "pdf_filename": "wipro_fy26.pdf",
+      "total_pdf_pages": 548,
+      "pdf_available": true,
+      "pdf_url": "/api/reports/wipro"
+    }
+  ]
+}
