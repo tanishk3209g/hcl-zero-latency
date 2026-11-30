@@ -16,44 +16,59 @@ All factual answers and comparative financial metrics must trace directly to the
 
 ```text
 Annual Report PDFs
-    -> Document Processing
-    -> Page-aware Text Chunks
-    -> Retrieval
-    -> Grounded Answer Generation
-    -> Citation Validation
-    -> FastAPI
-    -> Frontend Question Box
+    -> Document Processing (PDF files -> page-aware JSONL chunks)
+    -> Retrieval (pluggable semantic/lexical/hybrid retriever)
+    -> Grounded Answer Generation (pluggable LLM provider)
+    -> Citation Validation (verified evidence only; strict refusal)
+    -> FastAPI (POST /api/ask)
+    -> Frontend Question Box & Evidence Viewer
 ```
-
-- **Document Processing (`backend/app/ingestion/`)**: Extracts text, tables, and document metadata while preserving exact page boundaries.
-- **Page-aware Text Chunks (`data/processed/`)**: Stores structured chunks tagged with `company_id`, report title, fiscal year, and page references.
-- **Retrieval (`backend/app/retrieval/`)**: Combines semantic and lexical retrieval over indexed chunks (`data/indexes/`).
-- **Grounded Answer Generation (`backend/app/generation/`)**: Generates answers strictly from retrieved report evidence and enforces refusal (`"Not found in the reports."`) when evidence is insufficient.
-- **Citation Validation (`backend/app/generation/`)**: Verifies that every factual claim carries a valid `company_id`, report title, and physical PDF page citation.
 
 ### 2. Verified Financial Analytics & Comparison
 
 ```text
 Annual Report PDFs
-    -> Verified Financial Metrics
-    -> Structured JSON
-    -> FastAPI
-    -> Comparison Charts
+    -> Verified Financial Metrics (verified report data -> normalized JSON metrics)
+    -> Deterministic Comparison Service (get_comparison(metric))
+    -> FastAPI (GET /api/metrics, GET /api/comparison)
+    -> Comparison Charts (Recharts)
 ```
 
-- **Verified Financial Metrics (`backend/app/analytics/`)**: Extracts, normalizes, and deterministically verifies comparable financial metrics across all three companies.
-- **Structured JSON (`data/metrics/`)**: Persists verified metrics with explicit fiscal years, units, reporting scopes, and source page references.
-- **Comparison Charts (`frontend/`)**: Renders interactive cross-company charts backed exclusively by verified metric JSON served through FastAPI.
+## Module Interfaces & Boundaries
+
+Stable interfaces are defined using Pydantic models and `typing.Protocol` contracts under [`backend/app/schemas/`](../backend/app/schemas/__init__.py) (specifically [`interfaces.py`](../backend/app/schemas/interfaces.py)):
+
+1. **Document Ingestion (`backend/app/ingestion/`):**
+   - **Boundary:** Official PDF files (`data/reports/`) → page-aware JSONL chunks (`data/processed/chunks.jsonl`).
+   - **Interfaces:** `PDFExtractor.extract_pages(pdf_path)` and `DocumentIngestor.ingest_report(pdf_path, source) -> list[DocumentChunk]`.
+   - **Contract:** Every chunk uses 1-based `pdf_page >= 1`, preserves `printed_page` and `section` only when reliably present (otherwise `null`), and never fabricates metadata.
+2. **Financial Analytics (`backend/app/analytics/`):**
+   - **Boundary:** Verified report data → normalized JSON metrics (`data/metrics/`).
+   - **Interfaces:**
+     - `FinancialAnalytics.get_metrics(company_id, metric, fiscal_year) -> list[FinancialMetric]`
+     - `FinancialAnalytics.get_comparison(metric: str) -> ComparisonResponse`
+   - **Contract:** Missing values are `null` (never `0`), units and reporting scopes are normalized or explicitly annotated, and every numeric value carries its 1-based `pdf_page` and `source_excerpt`.
+3. **AI / RAG Engine (`backend/app/retrieval/`, `backend/app/generation/`):**
+   - **Boundary:** User question string → structured `AskResponse` with verified citations or `"Not found in the reports."`.
+   - **Interfaces:**
+     - `EmbeddingProvider.embed_texts(texts)`
+     - `Retriever.retrieve(query, top_k, company_ids) -> list[DocumentChunk]`
+     - `LLMProvider.generate(system_prompt, user_prompt) -> str`
+     - `RAGEngine.answer_question(question: str) -> AskResponse`
+   - **Contract:** Citations are constructed from retrieved `DocumentChunk` records (never generated freehand by the LLM). Technical failures raise exceptions mapped to HTTP `4xx`/`5xx` errors rather than returning `status: "not_found"`.
+4. **Backend API (`backend/app/api/`, `backend/app/main.py`):**
+   - **Boundary:** Connects ingestion artifacts, `FinancialAnalytics`, `RAGEngine`, and `data/reports/` PDFs via FastAPI endpoints defined in [`docs/api_contracts.md`](api_contracts.md).
+5. **Frontend (`frontend/`):**
+   - **Boundary:** Consumes only the documented `/api/*` HTTP endpoints and JSON contracts; never depends on chunk storage format, vector index internals, or LLM provider choice.
 
 ## Grounding & Comparability Rules
 
-1. **Page Numbering Standard**: Citations use **one-based physical PDF page numbering** (`physical_page >= 1`). Printed report page labels (e.g., Roman numerals or offset page numbers printed in footers/headers) must be preserved separately as metadata where available.
-2. **Fiscal Year Verification**: Before processing any annual reports, the team must verify the **latest common fiscal year** available across Tech Mahindra, HCLTech, and Wipro. Any differences in fiscal year, currency/units, or reporting scope (e.g., consolidated vs. standalone) must be explicitly documented and surfaced.
-3. **Strict Refusal Policy**: Unsupported or out-of-scope questions must return `"Not found in the reports."` rather than relying on model prior knowledge.
+1. **Page Numbering Standard:** Citations and chunks use **one-based physical PDF page numbering** (`pdf_page >= 1`). Printed report page labels (`printed_page`) are preserved separately as metadata where available and never fabricated.
+2. **Provisional Fiscal Year Verification:** `"2025-26"` is **provisional** until verified against all three downloaded PDF reports (`hcltech_fy26.pdf`, `techm_fy26.pdf`, `wipro_fy26.pdf`). Any differences in fiscal year, units, or reporting scope (e.g., consolidated vs. standalone) must be explicitly documented.
+3. **Strict Refusal Policy:** Unsupported or out-of-scope questions must return `status: "not_found"` with `answer: "Not found in the reports."` and `citations: []`.
 
 ## Modularity & Technology Flexibility
 
-While initial stack preferences include PyMuPDF/pdfplumber, Sentence Transformers, FAISS/BM25, Gemini API, FastAPI, and React + Vite + Tailwind + Recharts, module boundaries are designed around stable input/output contracts (`backend/app/schemas/` and `docs/*_contracts.md`):
-
-- PDF extractors, embedding models, vector stores, retrieval strategies, LLM providers, and chart libraries can be swapped independently without modifying unrelated modules.
-- Model names, provider settings, and API keys are externalized via environment configuration (`.env`).
+- Initial preferences (PyMuPDF, pdfplumber, Sentence Transformers, FAISS, BM25, Gemini API, FastAPI, React + Vite + Tailwind + Recharts) are isolated behind the `Protocol` interfaces in `backend/app/schemas/interfaces.py`.
+- PDF extractors, embedding models, vector stores, retrieval methods, LLM providers, and chart components can be swapped independently without changing API or data contracts.
+- Provider names, model identifiers, and API keys are configured through `.env` (`.env.example`) without introducing unnecessary dependencies.
