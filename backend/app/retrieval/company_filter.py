@@ -28,9 +28,14 @@ _COMPANY_PATTERNS: dict[CompanyId, re.Pattern[str]] = {
 
 _ALL_COMPANIES_COMPARATIVE_PATTERN = re.compile(
     r"(?<![a-z0-9])(?:"
-    r"(?:all\s+(?:three|3)|the\s+(?:three|3)|across\s+(?:all\s+)?(?:three|3)?)\s+companies"
-    r"|each\s+(?:of\s+the\s+(?:three|3)\s+)?compan(?:y|ies)"
+    r"(?:all|across(?:\s+all)?|compare(?:\s+all)?|among|between|for(?:\s+all)?)\s+"
+    r"(?:the\s+)?(?:(?:three|3)\s+)?companies"
+    r"|the\s+(?:three|3)\s+companies"
+    r"|each\s+(?:of\s+the\s+(?:(?:three|3)\s+)?)?compan(?:y|ies)"
     r"|three\s+companies"
+    r"|(?:across|in|from)\s+(?:all\s+)?(?:the\s+)?(?:(?:three|3)\s+)?annual\s+reports"
+    r"|(?:across|in)\s+the\s+reports"
+    r"|which\s+(?:of\s+the\s+(?:(?:three|3)\s+)?)?compan(?:y|ies)"
     r")(?![a-z0-9])",
     re.IGNORECASE,
 )

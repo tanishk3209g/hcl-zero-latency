@@ -157,12 +157,42 @@ class TestCompanyIdentification(unittest.TestCase):
         self.assertEqual(identify_companies("Technical architecture overview"), [])
 
     def test_all_three_companies_comparative_phrase(self) -> None:
-        analysis = analyze_company_query(
-            "Compare employee attrition across all three companies."
+        for query in (
+            "Compare employee attrition across all three companies.",
+            "What workforce training initiatives are described in the annual reports?",
+            "How do AI investments compare across all companies?",
+            "Summarize sustainability goals across the annual reports.",
+            "Compare the three companies on operating margins.",
+            "Which company has the highest operating margin?",
+        ):
+            analysis = analyze_company_query(query)
+            self.assertEqual(analysis.explicit_companies, [], query)
+            self.assertEqual(
+                analysis.target_companies,
+                ["techm", "hcltech", "wipro"],
+                query,
+            )
+            self.assertTrue(analysis.is_comparative, query)
+
+        # Single-company question mentioning "annual report" stays isolated
+        single = analyze_company_query(
+            "What revenue does HCLTech report in the annual reports?"
         )
-        self.assertEqual(analysis.explicit_companies, [])
-        self.assertEqual(analysis.target_companies, ["techm", "hcltech", "wipro"])
-        self.assertTrue(analysis.is_comparative)
+        self.assertEqual(single.explicit_companies, ["hcltech"])
+        self.assertEqual(single.target_companies, ["hcltech"])
+        self.assertFalse(single.is_comparative)
+
+        # Two-company comparison stays scoped to those two companies
+        two = analyze_company_query("Compare HCLTech and Wipro in the annual reports.")
+        self.assertEqual(two.explicit_companies, ["hcltech", "wipro"])
+        self.assertEqual(two.target_companies, ["hcltech", "wipro"])
+        self.assertTrue(two.is_comparative)
+
+        # Generic query without multi-company phrasing stays un-scoped (full corpus)
+        generic = analyze_company_query("What is EBITDA margin performance in FY26?")
+        self.assertEqual(generic.explicit_companies, [])
+        self.assertIsNone(generic.target_companies)
+        self.assertFalse(generic.is_comparative)
 
     def test_strip_company_mentions_preserves_topic_and_fallback(self) -> None:
         self.assertEqual(
