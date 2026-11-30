@@ -7,22 +7,33 @@ export const COMPANIES = {
 export const COMPANY_IDS = Object.keys(COMPANIES)
 
 export const METRIC_LABELS = {
-  revenue: 'Revenue',
-  revenue_by_geography: 'Revenue by geography',
-  operating_margin: 'Operating margin',
-  headcount: 'Headcount',
-  attrition: 'Attrition',
+  revenue: 'Revenue (INR Cr)',
+  operating_margin: 'Operating Margin (%)',
+  net_profit: 'Net Profit (INR Cr)',
+  pat_margin: 'PAT Margin (%)',
+  ebit: 'EBIT (INR Cr)',
+  revenue_growth: 'Revenue Growth (%)',
+  revenue_usd: 'Revenue (USD Mn)',
+  total_employees: 'Headcount',
+  attrition_rate: 'Attrition Rate (%)',
+  free_cash_flow: 'Free Cash Flow (INR Cr)',
+  operating_cash_flow: 'Operating Cash Flow (INR Cr)',
+  new_deal_tcv: 'New Deal TCV (USD Mn)',
+  net_worth: 'Net Worth (INR Cr)',
+  geo_usa_share: 'USA Revenue Share (%)',
+  eps_basic: 'Basic EPS (INR)',
+  eps_diluted: 'Diluted EPS (INR)',
+  dividend_per_share: 'Dividend / Share (INR)',
 }
 
 export const NOT_FOUND = 'Not found in the reports.'
 
-// Edit the answerable ones after Member 1 confirms what retrieval handles well.
 export const DEMO_QUESTIONS = [
-  { text: "What was HCLTech's revenue for the latest fiscal year?", expect: 'answer' },
-  { text: "What was Wipro's employee headcount at year end?",       expect: 'answer' },
-  { text: "What was Tech Mahindra's attrition rate?",               expect: 'answer' },
-  { text: 'What is the weather in Delhi today?',                    expect: 'refuse' },
-  { text: "What will Wipro's share price be next year?",            expect: 'refuse' },
+  { text: 'Compare the FY26 consolidated revenue of Tech Mahindra, HCLTech, and Wipro.', expect: 'answer' },
+  { text: 'What did HCLTech report for consolidated revenue and PAT in FY26?', expect: 'answer' },
+  { text: 'What AI initiatives does Wipro describe in its FY26 annual report?', expect: 'answer' },
+  { text: 'What will the share price of these companies be next year?', expect: 'refuse' },
+  { text: 'Which of these companies will report the highest revenue in FY2030?', expect: 'refuse' },
 ]
 
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'

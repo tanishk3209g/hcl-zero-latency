@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { getMetrics } from './api'
+import { getComparison, getMetrics } from './api'
 import { METRIC_LABELS } from './config'
 import Header from './components/Header'
 import MockBanner from './components/MockBanner'
@@ -13,6 +13,7 @@ export default function App() {
   const [error, setError] = useState(null)
   const [metric, setMetric] = useState('')
   const [year, setYear] = useState('')
+  const [comparison, setComparison] = useState(null)
 
   useEffect(() => {
     getMetrics()
@@ -29,6 +30,15 @@ export default function App() {
   )
   const activeYear = year || years[0]
   const rows = metrics.filter(m => m.metric === activeMetric && m.fiscal_year === activeYear)
+
+  useEffect(() => {
+    if (!activeMetric) return
+    let cancelled = false
+    getComparison(activeMetric)
+      .then(c => { if (!cancelled) setComparison(c) })
+      .catch(() => { if (!cancelled) setComparison(null) })
+    return () => { cancelled = true }
+  }, [activeMetric])
 
   return (
     <div className="min-h-screen bg-slate-100">
@@ -81,7 +91,7 @@ export default function App() {
                   </button>
                 ))}
               </div>
-              <MetricChart rows={rows} />
+              <MetricChart rows={rows} comparison={comparison} />
               <MetricTable rows={rows} />
             </>
           )}

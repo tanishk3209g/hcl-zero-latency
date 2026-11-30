@@ -1,31 +1,29 @@
 # FinLens AI — Hackathon Report
 
-> **DRAFT v1 (committed at the 4:00 pm checkpoint).** Written from the agreed design and repo state; update items 2, 6 and 8 with observed facts before the final commit.
-
 ## 1. Summary of Approach
-FinLens AI compares Tech Mahindra, HCLTech and Wipro using only their annual reports. Two pipelines share fixed contracts: (R1) hand-verified metrics, each with its PDF page and excerpt, feed a comparison chart; (R2) page-aware chunks are retrieved and answered with citations built from chunk metadata, or the answer is "Not found in the reports."
+FinLens AI compares Tech Mahindra, HCLTech and Wipro solely from their FY 2025-26 annual reports. Two pipelines share fixed contracts: (R1) verified metrics with PDF pages and excerpts feed comparison charts; (R2) page-aware chunks drive grounded answers with metadata citations or "Not found in the reports."
 
 ## 2. Tools, Models and Key Libraries
-Selected stack: FastAPI and Pydantic, PyMuPDF and pdfplumber, BM25 with optional Sentence Transformers/FAISS, Gemini API, React/Vite/Recharts, Pytest.
+FastAPI, Pydantic, PyMuPDF, pdfplumber, rank-bm25, Sentence Transformers (`all-MiniLM-L6-v2`), local Qdrant with RRF, Google Gemini (`google-genai`) with extractive fallback, React, Vite, Tailwind, Recharts, Pytest.
 
 ## 3. Constraints
-Answers must come solely from the three reports; unsupported questions are refused. Citations use one-based physical PDF pages. A single working day limits scope to the two required features first.
+Answers come solely from the three reports; unsupported queries are refused. Citations use one-based physical PDF pages. Single-day scope prioritized retrieval quality, citation accuracy, and honest refusals over UI polish.
 
 ## 4. Assumptions
-Reports are machine-readable PDFs, not scans. All three cover the same fiscal year (2025-26 provisional until verified) on a consolidated basis. Any mismatch in year, unit or scope is stated on the chart.
+All three PDFs are machine-readable FY 2025-26 integrated annual reports (683, 462, 548 pages). Wipro consolidated statements follow IFRS while Tech Mahindra and HCLTech follow Ind AS; differences are shown in comparability notes.
 
 ## 5. Top Five Design Decisions
-1. Contract-first modules (Pydantic schemas and Protocols) so five members build in parallel.
-2. Physical one-based PDF pages are the citation standard; printed labels are kept separately.
-3. Citations come from retrieved chunk metadata, never from LLM free text.
-4. Missing metrics are null, never 0; every value carries page and excerpt.
-5. Technical failures return HTTP errors; unsupported questions return a 200 "not_found" refusal.
+1. Contract-first Pydantic schemas and Protocols for parallel five-member development.
+2. One-based physical PDF pages for citations; printed labels stored separately.
+3. Citations built from retrieved chunk metadata, never LLM free text.
+4. Missing metrics stay null, never 0; values carry page and excerpt.
+5. Technical failures return HTTP errors; unsupported queries return 200 "not_found".
 
 ## 6. AI Assistant Support
-AI assistants (including Claude) scaffolded the repository, API layer and tests. Verification policy: Pytest contract tests, golden-question evaluation, and manual checking of every figure against its PDF page.
+AI coding assistants helped scaffold the repo, FastAPI backend, ingestion, retrieval, UI, and tests. Verified via 70+ Pytest tests, live API probes, golden-question evaluation, and manual PDF checks.
 
 ## 7. Prior Work Referred To
-Open-source libraries listed in item 2 and their official documentation.
+Open-source libraries in item 2 and their official documentation.
 
 ## 8. Failed Attempts
-None recorded at draft time; see docs/failed_attempts.md.
+Analytics factory wiring, five missing metric `pdf_page` values, Qdrant Windows SQLite locks, `FY2030`/news refusal gaps, and frontend/backend schema mismatches (`source`/`found`/`snippet` vs flat contract) were caught and fixed (`docs/failed_attempts.md`).

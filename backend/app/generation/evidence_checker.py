@@ -13,7 +13,7 @@ from app.schemas import CompanyId, DocumentChunk
 _FUTURE_OR_LIVE_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (
         re.compile(
-            r"(?<![a-z0-9])(?:202[7-9]|20[3-9]\d)(?![a-z0-9])",
+            r"(?:(?<![a-z0-9])|(?<=fy))(?:202[7-9]|20[3-9]\d)(?![a-z0-9])",
             re.IGNORECASE,
         ),
         "Question asks about a future year beyond the FY 2025-26 annual reports.",
@@ -41,6 +41,22 @@ _FUTURE_OR_LIVE_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
             re.IGNORECASE,
         ),
         "Investment recommendations are outside factual annual report scope.",
+    ),
+    (
+        re.compile(
+            r"(?<![a-z0-9])(?:news\s+reports?|press\s+reports?|media\s+reports?|in\s+the\s+news"
+            r"|(?:last\s+(?:month|week)|yesterday)\b)(?![a-z0-9])",
+            re.IGNORECASE,
+        ),
+        "External news reports and post-report recent events are outside annual report scope.",
+    ),
+    (
+        re.compile(
+            r"(?<![a-z0-9])(?:(?:home|residential|private)\s+address"
+            r"|personal\s+(?:phone|mobile|email|address))(?![a-z0-9])",
+            re.IGNORECASE,
+        ),
+        "Private personal details are not disclosed in the annual reports.",
     ),
 )
 

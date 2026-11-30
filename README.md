@@ -51,7 +51,7 @@ Initial preferred stack (kept modular behind stable module interfaces and enviro
 
 ## Installation and Run Instructions
 
-> **Current Status:** FastAPI backend integrated with Member 2 ingestion (`data/processed/chunks.jsonl`, 1,691 indexed pages) and Member 3 verified analytics (`data/metrics/metrics.json`, 49 metric records). Awaiting Member 1 (`app/generation`) and Member 4 (`frontend/`).
+> **Current Status:** Full stack integrated on `feature/backend-integration` — Member 2 ingestion (`data/processed/chunks.jsonl`, 1,691 indexed pages), Member 3 verified analytics (`data/metrics/metrics.json`, 49 metric records), Member 1 hybrid RAG engine (`backend/app/retrieval/`, `backend/app/generation/`), and Member 4 React + Vite UI (`frontend/`).
 
 ### 1. Configure Environment Variables
 
@@ -83,7 +83,17 @@ Expected `/api/health` response:
 {"status":"ok","service":"FinLens AI"}
 ```
 
-### 3. Run Tests and Golden Evaluation
+### 3. Run the Frontend UI (React + Vite)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://127.0.0.1:5173` (Vite proxies `/api` to `http://localhost:8000`).
+
+### 4. Run Tests and Golden Evaluation
 
 ```bash
 # Contract, ingestion, and analytics tests (from backend/)

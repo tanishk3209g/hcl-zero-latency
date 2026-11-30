@@ -34,6 +34,16 @@ from .prompt_builder import (
 )
 from .rag_engine import FinLensRAGEngine, RAGRunMetrics
 
+
+def get_rag_engine() -> FinLensRAGEngine:
+    """Factory wired by backend/app/api/services.py."""
+    return FinLensRAGEngine.from_defaults(
+        require_llm=False,
+        verify_model=False,
+        allow_extractive_fallback=True,
+    )
+
+
 __all__ = [
     "CitationValidationReport",
     "CitationValidator",
@@ -60,6 +70,7 @@ __all__ = [
     "build_system_prompt",
     "build_user_prompt",
     "detect_out_of_scope",
+    "get_rag_engine",
     "is_numerical_metric_query",
     "load_repo_dotenv",
 ]

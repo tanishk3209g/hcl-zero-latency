@@ -49,6 +49,10 @@ async def http_handler(request: Request, exc: StarletteHTTPException):
 
 @app.exception_handler(Exception)
 async def unhandled_handler(request: Request, exc: Exception):
+    http_status = getattr(exc, "http_status", None)
+    error_code = getattr(exc, "error_code", None)
+    if isinstance(http_status, int) and isinstance(error_code, str):
+        return _err(http_status, error_code, str(exc) or error_code)
     log.exception("unhandled error on %s", request.url.path)
     return _err(500, "INTERNAL_ERROR", "Unexpected backend error.")
 

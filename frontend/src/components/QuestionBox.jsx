@@ -24,9 +24,10 @@ export default function QuestionBox() {
       setResult(r)
       const demo = DEMO_QUESTIONS.find(d => d.text === text)
       if (demo) {
+        const isFound = r.status ? r.status !== 'not_found' : r.found === true
         const pass = demo.expect === 'answer'
-          ? r.found === true && r.citations?.length > 0
-          : r.found === false && r.answer === NOT_FOUND
+          ? isFound && r.citations?.length > 0
+          : !isFound && r.answer === NOT_FOUND
         setChecks(c => ({ ...c, [text]: pass }))
       }
     } catch (err) {

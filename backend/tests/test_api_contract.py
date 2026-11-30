@@ -254,4 +254,5 @@ def test_real_comparison_and_status_integration(monkeypatch):
     _is_error(client.get("/api/comparison", params={"metric": "nope"}), 404, "METRIC_NOT_FOUND")
     st = client.get("/api/status").json()
     assert st["fiscal_year_verified"] is True
+    assert st["rag_engine"] == "ready"
     assert all(st["pdfs"].values())

@@ -44,7 +44,7 @@ def _best_verbatim_excerpt(
     topic_tokens: Sequence[str],
     *,
     is_numerical: bool,
-    max_chars: int = 360,
+    max_chars: int = 550,
 ) -> tuple[str, int]:
     # Collapse single PDF line-wrap newlines into spaces while keeping paragraph breaks.
     unwrapped = re.sub(r"(?<!\n)\n(?!\n)", " ", chunk.text)
@@ -71,17 +71,19 @@ def _best_verbatim_excerpt(
     scored.sort(reverse=True)
 
     best_score = scored[0][0]
-    picked = [scored[0][2]]
+    first_idx = -scored[0][1]
+    picked_pairs = [(first_idx, scored[0][2])]
     if len(scored) > 1 and scored[1][0] > 0:
-        separator = " ... " if abs(scored[1][1] - scored[0][1]) > 1 else " "
-        combined_len = len(picked[0]) + len(separator) + len(scored[1][2])
-        if combined_len <= max_chars:
-            picked.append(scored[1][2])
-            excerpt = f"{picked[0]}{separator}{picked[1]}"
+        second_idx = -scored[1][1]
+        ordered = sorted([(first_idx, scored[0][2]), (second_idx, scored[1][2])])
+        separator = " ... " if (ordered[1][0] - ordered[0][0]) > 1 else " "
+        candidate_excerpt = f"{ordered[0][1]}{separator}{ordered[1][1]}"
+        if len(candidate_excerpt) <= max_chars:
+            excerpt = candidate_excerpt
         else:
-            excerpt = picked[0]
+            excerpt = picked_pairs[0][1]
     else:
-        excerpt = picked[0]
+        excerpt = picked_pairs[0][1]
 
     excerpt = " ".join(excerpt.split())
     if len(excerpt) > max_chars:
