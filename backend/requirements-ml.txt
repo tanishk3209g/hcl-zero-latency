@@ -1,5 +1,4 @@
-# HEAVY (torch download). Install only if BM25-only retrieval is not good enough.
-# Member 1: confirm the Gemini SDK package you actually use (google-genai is the current one).
+# HEAVY (torch download). Required for dense semantic retrieval (MiniLM + Qdrant) and Gemini generation.
 sentence-transformers
-faiss-cpu
+qdrant-client
 google-genai

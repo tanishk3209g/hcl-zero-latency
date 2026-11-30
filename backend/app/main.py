@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import config
@@ -53,3 +54,11 @@ async def unhandled_handler(request: Request, exc: Exception):
 
 
 app.include_router(router)
+
+_FRONTEND_DIST = config.ROOT / "frontend" / "dist"
+if _FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=str(_FRONTEND_DIST), html=True), name="frontend")
+else:
+    @app.get("/", include_in_schema=False)
+    def root() -> dict[str, str]:
+        return {"service": "FinLens AI", "status": "ok", "docs": "/docs", "health": "/api/health"}

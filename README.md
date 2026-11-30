@@ -109,7 +109,7 @@ python evaluation/run_eval.py --url http://127.0.0.1:8000
 - **Member 2 (Document Processing Engineer):** _TBD — three sentences describing PDF extraction, cleaning, page-aware chunking, table extraction, and document metadata._
 - **Member 3 (Financial Analytics Engineer):** _TBD — three sentences describing financial metric extraction, normalization, verification, and deterministic calculations._
 - **Member 4 (Frontend Engineer):** _TBD — three sentences describing the dashboard, comparison charts, question box, answer display, and evidence viewer._
-- **Member 5 (Backend and QA Engineer):** _TBD — three sentences describing FastAPI endpoints, API/data contracts, integration, Pytest validation, and documentation coordination._
+- **Member 5 (Backend and QA Engineer):** Designed and implemented the contract-first FastAPI backend, Pydantic data/API schemas, error semantics (`422`/`502`/`503`), and citation-verification guardrails in `backend/app/`. Coordinated cross-branch integration across ingestion, financial analytics, and retrieval modules, resolving schema, alias, and missing-citation gaps via automated contract and real-data gate tests (`pytest`). Authored the preflight PDF verifier, `REPORT.md` word-count validator, `evaluation/run_eval.py` golden-question harness, and integration documentation.
 
 ## Failed Attempts
 

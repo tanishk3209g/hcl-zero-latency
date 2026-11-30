@@ -58,6 +58,8 @@ def _is_error(r, status, code):
 # ---------------------------------------------------------------- health / companies / sources
 def test_health_exact():
     assert client.get("/api/health").json() == {"status": "ok", "service": "FinLens AI"}
+    r = client.get("/")
+    assert r.status_code == 200
 
 
 def test_companies_and_sources_work_without_any_data(tmp_data):

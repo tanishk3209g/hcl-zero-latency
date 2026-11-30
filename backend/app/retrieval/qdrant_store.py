@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 import json
 import time
 import uuid
@@ -52,11 +53,13 @@ def close_qdrant_clients(storage_path: Optional[Path | str] = None) -> None:
         client = _QDRANT_CLIENTS.pop(resolved, None)
         if client is not None:
             client.close()
+        gc.collect()
         return
 
     for path_key in list(_QDRANT_CLIENTS.keys()):
         client = _QDRANT_CLIENTS.pop(path_key)
         client.close()
+    gc.collect()
 
 
 def passage_point_id(passage_id: str) -> str:

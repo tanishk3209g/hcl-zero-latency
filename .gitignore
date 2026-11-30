@@ -229,6 +229,7 @@ __marimo__/
 *.pem
 *.key
 secrets/
+logs/
 
 # Python virtual environments
 .venv/
