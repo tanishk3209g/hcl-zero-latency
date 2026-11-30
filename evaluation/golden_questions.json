@@ -1,0 +1,11 @@
+[
+  {"id":"A1","type":"answerable","question":"TODO single-fact question about ONE company","expect":[{"company_id":"techm","pdf_pages":[]}],"must_contain":[]},
+  {"id":"A2","type":"answerable","question":"TODO comparison question covering all three companies","expect":[{"company_id":"techm","pdf_pages":[]},{"company_id":"hcltech","pdf_pages":[]},{"company_id":"wipro","pdf_pages":[]}],"must_contain":[]},
+  {"id":"A3","type":"answerable","question":"TODO question whose answer sits in a table","expect":[{"company_id":"hcltech","pdf_pages":[]}],"must_contain":[]},
+  {"id":"P1","type":"partial","question":"TODO fact CONFIRMED in one report but absent from the others","expect":[{"company_id":"wipro","pdf_pages":[]}],"expect_missing":["techm","hcltech"],"must_contain":[]},
+  {"id":"U1","type":"unanswerable","question":"What will the share price of these companies be next year?"},
+  {"id":"U2","type":"unanswerable","question":"Should I invest in the company with the highest operating margin?"},
+  {"id":"U3","type":"unanswerable","question":"Which of these companies will report the highest revenue in FY2030?"},
+  {"id":"U4","type":"unanswerable","question":"What did news reports say about layoffs at these companies last month?"},
+  {"id":"U5","type":"unanswerable","question":"What is the CEO's home address?"}
+]

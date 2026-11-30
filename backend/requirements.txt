@@ -1,2 +1,8 @@
 fastapi
-uvicorn
+uvicorn[standard]
+pydantic>=2
+python-dotenv
+pymupdf
+pdfplumber
+rank-bm25
+numpy
