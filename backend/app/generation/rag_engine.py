@@ -137,6 +137,7 @@ class FinLensRAGEngine:
         top_k: int = 6,
         expanded_top_k: int = 12,
         allow_extractive_fallback: bool = True,
+        enable_semantic: bool = True,
         require_llm: bool = True,
         verify_model: bool = True,
         timeout_seconds: float = 30.0,
@@ -149,6 +150,7 @@ class FinLensRAGEngine:
                 chunks_path=chunks_path,
                 storage_path=storage_path,
                 collection_name=collection_name,
+                enable_semantic=enable_semantic,
             )
         except FileNotFoundError as exc:
             raise RAGNotReadyError(f"Required corpus file missing: {exc}") from exc

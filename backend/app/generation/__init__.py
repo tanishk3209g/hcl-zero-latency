@@ -1,5 +1,7 @@
 """Grounded answer generation and citation validation package for FinLens AI."""
 
+import os
+
 from .citation_validator import CitationValidationReport, CitationValidator
 from .evidence_checker import (
     EvidenceAssessment,
@@ -37,10 +39,13 @@ from .rag_engine import FinLensRAGEngine, RAGRunMetrics
 
 def get_rag_engine() -> FinLensRAGEngine:
     """Factory wired by backend/app/api/services.py."""
+    load_repo_dotenv()
+    enable_semantic = os.getenv("ENABLE_SEMANTIC", "1").strip().lower() not in {"0", "false", "no", "off"}
     return FinLensRAGEngine.from_defaults(
         require_llm=False,
         verify_model=False,
         allow_extractive_fallback=True,
+        enable_semantic=enable_semantic,
     )
 
 
