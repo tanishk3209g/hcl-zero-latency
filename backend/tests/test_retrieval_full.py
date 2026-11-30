@@ -137,7 +137,23 @@ class TestFullCorpusRetrieval(unittest.TestCase):
                 2,
             )
 
-        # General query without company name searches full corpus
+        # Implicit multi-company query retrieves balanced 2 chunks per company at top_k=6
+        res_implicit = self.hybrid.retrieve_with_details(
+            "What workforce training initiatives are described in the annual reports?",
+            top_k=6,
+        )
+        self.assertTrue(res_implicit.is_comparative)
+        self.assertEqual(
+            res_implicit.effective_companies,
+            ["techm", "hcltech", "wipro"],
+        )
+        for cid in ("techm", "hcltech", "wipro"):
+            self.assertEqual(
+                sum(1 for c in res_implicit.chunks if c.company_id == cid),
+                2,
+            )
+
+        # General query without company name or multi-company cue searches full corpus
         res_general = self.hybrid.retrieve_with_details(
             "What is the outlook for generative AI in FY26?",
             top_k=6,
