@@ -107,19 +107,19 @@ python evaluation/run_eval.py --url http://127.0.0.1:8000
 
 | Company | `company_id` | Report Title | Fiscal Year | Official Download URL | Download Date |
 | --- | --- | --- | --- | --- | --- |
-| Tech Mahindra | `techm` | Integrated Annual Report 2025-26 | 2025-26 | _TBD (collect from downloader)_ | 2026-11-30 |
-| HCLTech | `hcltech` | HCLTech Integrated Annual Report 2025-26 | 2025-26 | _TBD (collect from downloader)_ | 2026-11-30 |
-| Wipro | `wipro` | Wipro Integrated Annual Report 2025-26 | 2025-26 | _TBD (collect from downloader)_ | 2026-11-30 |
+| Tech Mahindra | `techm` | Integrated Annual Report 2025-26 | 2025-26 | <https://www.techmahindra.com/en-in/investors/> | 2026-11-30 |
+| HCLTech | `hcltech` | HCLTech Integrated Annual Report 2025-26 | 2025-26 | <https://www.hcltech.com/investors/annual-report> | 2026-11-30 |
+| Wipro | `wipro` | Wipro Integrated Annual Report 2025-26 | 2025-26 | <https://www.wipro.com/en/investor/annual-reports/> | 2026-11-30 |
 
 ## Team Contributions
 
 > Final submission requirement: three sentences summarizing contributions for each of the five team members. Module ownership is defined in [docs/team_ownership.md](docs/team_ownership.md).
 
-- **Member 1 (AI/RAG Engineer):** _TBD — three sentences describing retrieval, embeddings, LLM generation, citation validation, and refusal implementation._
-- **Member 2 (Document Processing Engineer):** _TBD — three sentences describing PDF extraction, cleaning, page-aware chunking, table extraction, and document metadata._
-- **Member 3 (Financial Analytics Engineer):** _TBD — three sentences describing financial metric extraction, normalization, verification, and deterministic calculations._
-- **Member 4 (Frontend Engineer):** _TBD — three sentences describing the dashboard, comparison charts, question box, answer display, and evidence viewer._
-- **Member 5 (Backend and QA Engineer):** Designed and implemented the contract-first FastAPI backend, Pydantic data/API schemas, error semantics (`422`/`502`/`503`), and citation-verification guardrails in `backend/app/`. Coordinated cross-branch integration across ingestion, financial analytics, and retrieval modules, resolving schema, alias, and missing-citation gaps via automated contract and real-data gate tests (`pytest`). Authored the preflight PDF verifier, `REPORT.md` word-count validator, `evaluation/run_eval.py` golden-question harness, and integration documentation.
+- **Member 1 (AI/RAG Engineer — Tanishk Patodi):** Built the hybrid retrieval pipeline in `backend/app/retrieval/` combining BM25 lexical search, MiniLM (`all-MiniLM-L6-v2`) dense embeddings, persistent Qdrant indexing, company-aware query routing, and reciprocal rank fusion. Implemented the grounded generation engine in `backend/app/generation/` featuring Google Gemini (`google-genai`) structured output, evidence sufficiency checking with bounded expansion, programmatic citation validation, conservative extractive fallback, and strict `"Not found in the reports."` refusal handling. Delivered comprehensive unit and full-corpus end-to-end tests in `test_retrieval.py`, `test_retrieval_full.py`, `test_generation.py`, and `test_rag_e2e.py`.
+- **Member 2 (Document Processing Engineer — Amit Kumar):** Implemented the page-aware PDF ingestion pipeline in `backend/app/ingestion/` using PyMuPDF and `pdfminer.six` fallback with header/footer chrome removal and Unicode/soft-hyphen normalization. Generated the validated 5,047-chunk corpus (`data/processed/chunks.jsonl`), 149-chunk smoke subset (`sample_chunks.jsonl`), and verified source metadata (`sources.json`) preserving 1-based physical PDF page numbers across all three FY 2025-26 reports. Added ingestion unit and schema validation tests in `backend/tests/test_ingestion.py`.
+- **Member 3 (Financial Analytics Engineer — Ashish Kumar Ojha):** Extracted and manually verified 49 FY 2025-26 financial metric records across 17 canonical metrics for Tech Mahindra, HCLTech, and Wipro in `data/metrics/metrics.json`, with every non-null figure linked to its 1-based `pdf_page` and verbatim `source_excerpt`. Normalized INR million disclosures into INR crore, explicitly preserved missing metrics as `null`, and documented Ind AS vs. IFRS and segment comparability caveats in `backend/app/analytics/financial.py`. Implemented deterministic analytics helpers (`highest`, `lowest`, `absolute_difference`, `percentage_difference`, `revenue_per_employee`, `profit_margin`) alongside Pytest and stdlib verification suites (`test_analytics_fy26.py`, `validate_analytics_stdlib.py`).
+- **Member 4 (Frontend Engineer — Gaurav):** Built the React, Vite, and Tailwind CSS dashboard under `frontend/` featuring an interactive Recharts peer comparison chart (`MetricChart`), source-backed comparison table (`MetricTable`), and segment visualization (`SegmentChart`). Implemented the natural-language `QuestionBox`, grounded `AnswerCard` with coverage status badges, and `EvidenceModal` displaying cited report titles, excerpts, and deep links to PDF pages. Created both a `MOCK_MODE` UI fallback (`mockData.js`) for independent development and Vite API proxy wiring (`/api`) for live backend integration.
+- **Member 5 (Backend and QA Engineer — Rishit Chandra):** Designed and implemented the contract-first FastAPI backend, Pydantic data/API schemas, error semantics (`422`/`502`/`503`), and citation-verification guardrails in `backend/app/`. Coordinated cross-branch integration across ingestion, financial analytics, retrieval/generation, and frontend modules, resolving schema, alias, refusal, and missing-citation gaps via automated contract and real-data gate tests (`pytest`). Authored the preflight PDF verifier, `REPORT.md` word-count validator, `evaluation/run_eval.py` golden-question harness, and integration documentation.
 
 ## Failed Attempts
 
@@ -127,5 +127,5 @@ Genuine technical dead ends and troubleshooting notes are tracked in [docs/faile
 
 ## AI Assistant Usage and Verification
 
-- **Usage:** AI coding assistance was used to scaffold the initial repository structure, configuration templates, and documentation placeholders.
-- **Verification:** All generated directory layouts, configuration files, and endpoint definitions must be inspected and verified directly against repository requirements before building downstream modules.
+- **Usage:** AI coding assistants helped scaffold the repository structure, FastAPI integration layer, PDF ingestion, hybrid RAG retrieval/generation, React UI components, and test suites.
+- **Verification:** All generated modules were verified directly via Pytest unit, contract, and real-data gate suites, live HTTP endpoint probes, golden-question evaluation (`evaluation/run_eval.py`), and manual cross-checks of financial metrics and citations against physical PDF pages.
